@@ -17,6 +17,9 @@
 name: "osv-scanner"
 description: "Scans your directory against the OSV database. We recommend using the reusable workflows instead of directly using the scanner action as the scanner action behavior might change in a minor patch update."
 inputs:
+  env:
+    description: "Environment variables to pass to osv-scanner (as a JSON object)"
+    default: "{}"
   scan-args:
     description: "Arguments to osv-scanner, separated by new line"
     default: |-
@@ -25,5 +28,6 @@ inputs:
 runs:
   using: "docker"
   image: "docker://ghcr.io/google/osv-scanner-action:v2.3.0"
+  env: ${{ fromJSON(inputs.env) }}
   args:
     - ${{ inputs.scan-args }}
