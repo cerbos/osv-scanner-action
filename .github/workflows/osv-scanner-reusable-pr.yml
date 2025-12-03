@@ -51,6 +51,10 @@ on:
         description: "Whether to check out submodules or not. Passed on to `submodules` argument of `actions/checkout`"
         type: boolean
         default: false
+      env:
+        description: "Environment variables to pass to osv-scanner (as a JSON object)"
+        type: string
+        default: "{}"
 
 jobs:
   osv-scan:
@@ -66,9 +70,10 @@ jobs:
           git checkout $GITHUB_BASE_REF
           git submodule update --recursive
       - name: "Run scanner on existing code"
-        uses: google/osv-scanner-action/osv-scanner-action@9ca325867d8b4f9a3ccd4a0ca372e3cc7fcee3ef # v2.3.0
+        uses: cerbos/osv-scanner-action/osv-scanner-action@2a1cd608ab656502a2792ba338954a527c423481 # env-action
         continue-on-error: true
         with:
+          env: ${{ inputs.env }}
           scan-args: |-
             --format=json
             --output=${{ inputs.matrix-property }}old-results.json
@@ -79,8 +84,9 @@ jobs:
           git checkout -f $GITHUB_SHA
           git submodule update --recursive
       - name: "Run scanner on new code"
-        uses: google/osv-scanner-action/osv-scanner-action@9ca325867d8b4f9a3ccd4a0ca372e3cc7fcee3ef # v2.3.0
+        uses: cerbos/osv-scanner-action/osv-scanner-action@2a1cd608ab656502a2792ba338954a527c423481 # env-action
         with:
+          env: ${{ inputs.env }}
           scan-args: |-
             --format=json
             --output=${{ inputs.matrix-property }}new-results.json

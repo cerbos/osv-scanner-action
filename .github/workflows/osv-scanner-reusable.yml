@@ -60,6 +60,10 @@ on:
         description: "Whether to checkout a custom branch/tag/commit for scanning other than the default branch"
         type: string
         default: ""
+      env:
+        description: "Environment variables to pass to osv-scanner (as a JSON object)"
+        type: string
+        default: "{}"
 
 jobs:
   osv-scan:
@@ -77,8 +81,9 @@ jobs:
           name: "${{ inputs.download-artifact }}"
           path: "./"
       - name: "Run scanner"
-        uses: google/osv-scanner-action/osv-scanner-action@9ca325867d8b4f9a3ccd4a0ca372e3cc7fcee3ef # v2.3.0
+        uses: cerbos/osv-scanner-action/osv-scanner-action@2a1cd608ab656502a2792ba338954a527c423481 # env-action
         with:
+          env: ${{ inputs.env }}
           scan-args: |-
             --output=${{ inputs.matrix-property }}results.json
             --format=json
